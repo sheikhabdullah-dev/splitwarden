@@ -83,7 +83,7 @@ In `.pre-commit-config.yaml`:
 ```yaml
 repos:
   - repo: https://github.com/sheikhabdullah-dev/splitwarden
-    rev: f0cdb9514fc96498a80e876c70ea0b4b8c1c156d
+    rev: b93049e4779fccd7908b942a3d1e7c5a1509d8b4
     hooks:
       - id: splitwarden
         args: [data/train.csv, data/test.csv, --target, label]
@@ -92,7 +92,7 @@ repos:
 In a GitHub workflow:
 
 ```yaml
-- uses: sheikhabdullah-dev/splitwarden@f0cdb9514fc96498a80e876c70ea0b4b8c1c156d
+- uses: sheikhabdullah-dev/splitwarden@b93049e4779fccd7908b942a3d1e7c5a1509d8b4
   with:
     args: data/train.csv data/test.csv --target label
 ```
