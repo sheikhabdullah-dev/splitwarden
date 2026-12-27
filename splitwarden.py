@@ -75,8 +75,8 @@ def _number(text: str) -> float | None:
 
 @lru_cache(maxsize=2**16)
 def _exact(text: str) -> str:
-    """One spelling per value, so 63, 63.0 and 6.3e1 match."""
-    text = text.strip()
+    """One spelling per value, so 63, 63.0 and 6.3e1 match, as do Windows and Unix line ends."""
+    text = text.replace("\r\n", "\n").strip()
     if text in MISSING:
         return ""
     if INTEGER.fullmatch(text):
@@ -117,15 +117,15 @@ def _read_csv(path: Path, delimiter: str) -> tuple[list[str], list[tuple[int, di
         reader = csv.reader(handle, delimiter=delimiter, strict=True)
         header = [name.strip() for name in next(reader, [])]
         if not header:
-            raise InputError(f"{path}: the file is empty")
+            raise InputError("the file is empty")
         repeated = [name for name, n in Counter(header).items() if n > 1]
         if repeated:
-            raise InputError(f"{path}: column {repeated[0]!r} appears more than once")
+            raise InputError(f"column {repeated[0]!r} appears more than once")
         rows, line = [], reader.line_num + 1
         for values in reader:
             if values:
                 if len(values) != len(header):
-                    raise InputError(f"{path}, line {line}: expected {len(header)} values, found {len(values)}")
+                    raise InputError(f"line {line}: expected {len(header)} values, found {len(values)}")
                 rows.append((line, dict(zip(header, values))))
             line = reader.line_num + 1
     return header, rows
@@ -140,30 +140,30 @@ def _read_jsonl(path: Path) -> tuple[list[str], list[tuple[int, dict[str, str]]]
                 continue
             record = json.loads(text)
             if not isinstance(record, dict):
-                raise InputError(f"{path}, line {line}: expected a JSON object")
+                raise InputError(f"line {line}: expected a JSON object")
             columns.update(dict.fromkeys(record))
             rows.append((line, {name: _text(value) for name, value in record.items()}))
     return list(columns), rows
 
 
 def _read(path: Path) -> _Split:
-    suffix = path.suffix.lower()
+    suffix, name = path.suffix.lower(), path.as_posix()
     try:
         if suffix in (".csv", ".tsv"):
             columns, rows = _read_csv(path, "\t" if suffix == ".tsv" else ",")
         elif suffix in (".jsonl", ".ndjson"):
             columns, rows = _read_jsonl(path)
         else:
-            raise InputError(f"{path}: use a .csv, .tsv, .jsonl or .ndjson file")
+            raise InputError("use a .csv, .tsv, .jsonl or .ndjson file")
     except OSError as error:
-        raise InputError(f"{path}: {error.strerror or error}") from None
+        raise InputError(f"{name}: {error.strerror or error}") from None
     except UnicodeDecodeError:
-        raise InputError(f"{path}: the file is not UTF-8 text") from None
-    except (csv.Error, json.JSONDecodeError) as error:
-        raise InputError(f"{path}: {error}") from None
+        raise InputError(f"{name}: the file is not UTF-8 text") from None
+    except (InputError, csv.Error, json.JSONDecodeError) as error:
+        raise InputError(f"{name}: {error}") from None
     if not rows:
-        raise InputError(f"{path}: the file has no data rows")
-    return _Split(str(path), columns, rows)
+        raise InputError(f"{name}: the file has no data rows")
+    return _Split(name, columns, rows)
 
 
 def _divide(split: _Split, column: str) -> list[_Split]:

@@ -148,6 +148,12 @@ def test_jsonl_tsv_and_quoted_newlines(write):
     assert report.findings[0].examples == ["line 2 copies line 1", "line 4 copies line 3"]
 
 
+def test_line_ends_from_windows_and_unix_match(tmp_path):
+    (tmp_path / "train.csv").write_bytes(b'q\r\n"a\r\nb"\r\n')
+    (tmp_path / "test.csv").write_bytes(b'q\n"a\nb"\n')
+    assert not check([tmp_path / "train.csv", tmp_path / "test.csv"]).ok
+
+
 def test_long_documents(write):
     text = "word " * 40_000
     assert not check(write(train_csv=f"a\n{text}\n", test_csv=f"a\n{text}\n")).ok
@@ -158,7 +164,7 @@ def test_long_documents(write):
     ({"a_csv": "", "b_csv": "x\n1\n"}, {}, "a.csv: the file is empty"),
     ({"a_csv": "x\n", "b_csv": "x\n1\n"}, {}, "no data rows"),
     ({"a_csv": "x,x\n1,2\n", "b_csv": "x\n1\n"}, {}, "more than once"),
-    ({"a_csv": "x,y\n1,2\n\n3\n", "b_csv": "x\n1\n"}, {}, "a.csv, line 4: expected 2 values, found 1"),
+    ({"a_csv": "x,y\n1,2\n\n3\n", "b_csv": "x\n1\n"}, {}, "a.csv: line 4: expected 2 values, found 1"),
     ({"a_csv": 'x\n"1\n', "b_csv": "x\n1\n"}, {}, "a.csv: "),
     ({"a_jsonl": "[1]\n", "b_csv": "x\n1\n"}, {}, "expected a JSON object"),
     ({"a_jsonl": "{\n", "b_csv": "x\n1\n"}, {}, "a.jsonl: "),
