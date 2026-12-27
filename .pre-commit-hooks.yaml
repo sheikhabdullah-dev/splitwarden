@@ -1,0 +1,7 @@
+- id: splitwarden
+  name: splitwarden
+  description: Stop a commit when training and test data share rows, groups or dates
+  entry: splitwarden
+  language: python
+  files: \.(csv|tsv|jsonl|ndjson)$
+  pass_filenames: false

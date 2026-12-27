@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "splitwarden"
+description = "Finds rows, groups and dates that leak between the splits of a dataset"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Sheikh Abdullah" }]
+keywords = ["machine-learning", "data-leakage", "train-test-split", "data-quality", "pre-commit"]
+dynamic = ["version"]
+
+[project.urls]
+Source = "https://github.com/sheikhabdullah-dev/splitwarden"
+
+[project.scripts]
+splitwarden = "splitwarden:main"
+
+[tool.setuptools]
+py-modules = ["splitwarden"]
+
+[tool.setuptools.dynamic]
+version = { attr = "splitwarden.__version__" }
+
+[tool.pytest.ini_options]
+pythonpath = ["."]

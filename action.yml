@@ -1,0 +1,18 @@
+name: Splitwarden
+description: Fail the build when training and test data share rows, groups or dates
+branding:
+  icon: shield
+  color: green
+inputs:
+  args:
+    description: What you would type after splitwarden, such as "train.csv test.csv --target label"
+    required: true
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        SPLITWARDEN: ${{ github.action_path }}/splitwarden.py
+        ARGS: ${{ inputs.args }}
+      # xargs splits the arguments and keeps quoted names together, without running them as shell code.
+      run: printf '%s' "$ARGS" | xargs python "$SPLITWARDEN"

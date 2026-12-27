@@ -1,0 +1,37 @@
+name: tests
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ["3.10", "3.14"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: pip install . pytest
+      - run: pytest
+      - run: splitwarden --version
+  action:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Passes on clean splits
+        uses: ./
+        with:
+          args: examples/train.csv examples/clean.csv --target disease --group patient --time visit
+      - name: Fails on leaking splits
+        id: leak
+        continue-on-error: true
+        uses: ./
+        with:
+          args: examples/train.csv examples/test.csv --target disease
+      - run: test "${{ steps.leak.outcome }}" = failure
